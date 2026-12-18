@@ -16,7 +16,8 @@ import {
   BriefInput,
   BusinessChannel,
   EconomicsInput,
-  FontScale,
+  FONT_STEP_PX,
+  FontStep,
   QuickCalcState,
   ReadinessInput,
   SkuItem,
@@ -28,7 +29,7 @@ import {
   loadBrief,
   loadConfig,
   loadEconomics,
-  loadFontScale,
+  loadFontStep,
   loadQuickCalc,
   loadReadiness,
   loadSkus,
@@ -36,7 +37,7 @@ import {
   saveBrief,
   saveConfig,
   saveEconomics,
-  saveFontScale,
+  saveFontStep,
   saveQuickCalc,
   saveReadiness,
   saveSkus,
@@ -57,7 +58,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [fontScale, setFontScale] = useState<FontScale>(() => loadFontScale());
+  const [fontStep, setFontStep] = useState<FontStep>(() => loadFontStep());
 
   const [quickCalc, setQuickCalc] = useState<QuickCalcState>(() => loadQuickCalc());
   const [economicsInput, setEconomicsInput] = useState<EconomicsInput>(() =>
@@ -74,12 +75,11 @@ export default function App() {
 
   const [pinModalOpen, setPinModalOpen] = useState(false);
 
-  // Sync font scale to root element so all rem sizes scale proportionally
+  // Sync font step (13px..25px, default 19px at step 0) to root html element
   useEffect(() => {
-    const pct = fontScale === 'sm' ? '90%' : fontScale === 'lg' ? '115%' : '100%';
-    document.documentElement.style.fontSize = pct;
-    saveFontScale(fontScale);
-  }, [fontScale]);
+    document.documentElement.style.fontSize = `${FONT_STEP_PX[fontStep]}px`;
+    saveFontStep(fontStep);
+  }, [fontStep]);
 
   const handleUpdateConfig = (next: TerminalConfig) => {
     setConfig(next);
@@ -177,7 +177,7 @@ export default function App() {
     setSkus(DEFAULT_SKUS);
     setBrief(DEFAULT_BRIEF);
     setLinkedBriefEcon(undefined);
-    setFontScale('md');
+    setFontStep(0);
   };
 
   const handlePrint = () => {
@@ -217,8 +217,8 @@ export default function App() {
           eurRate={
             activeTab === 'economics' ? economicsInput.eurRate : config.defaults.eurRate
           }
-          fontScale={fontScale}
-          onChangeFontScale={setFontScale}
+          fontStep={fontStep}
+          onChangeFontStep={setFontStep}
           onPrint={handlePrint}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           logoUrl={config.profile.logoUrl}
@@ -237,7 +237,7 @@ export default function App() {
           </div>
         </div>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1260px] w-full mx-auto print-full-width">
+        <main className="flex-1 p-4 sm:p-6 max-w-[82rem] w-full mx-auto print-full-width">
           {activeTab === 'home' && (
             <HomeTab
               config={config}

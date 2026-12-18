@@ -46,7 +46,7 @@ export const FaqTab: React.FC<FaqTabProps> = ({ faq }) => {
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-5 pb-4 text-[13px] text-[#57534E] leading-relaxed">
+                  <div className="px-5 pb-4 text-sm text-[#57534E] leading-relaxed">
                     {item.answer}
                   </div>
                 )}

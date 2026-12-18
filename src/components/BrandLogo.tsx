@@ -81,10 +81,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       )}
       {!collapsed && (
         <div className="min-w-0 leading-tight">
-          <div className="text-[15px] font-bold tracking-tight text-[#1C1917] whitespace-nowrap">
+          <div className="text-base font-bold tracking-tight text-[#1C1917] whitespace-nowrap">
             ЕВРОПА
           </div>
-          <div className="text-[11px] text-[#57534E] truncate">
+          <div className="text-xs text-[#57534E] truncate">
             {subtitle || 'Алина Пряхина · B2B'}
           </div>
         </div>

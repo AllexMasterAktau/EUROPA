@@ -9,7 +9,7 @@ import {
 import {
   BriefInput,
   EconomicsInput,
-  FontScale,
+  FontStep,
   QuickCalcState,
   ReadinessInput,
   SkuItem,
@@ -18,7 +18,7 @@ import {
 
 const KEYS = {
   CONFIG: 'europa_terminal_config_v1',
-  FONT_SCALE: 'europa_terminal_font_scale_v1',
+  FONT_STEP: 'europa_font_step_v2',
   QUICK_CALC: 'europa_terminal_quick_calc_v1',
   ECONOMICS: 'europa_terminal_economics_v1',
   READINESS: 'europa_terminal_readiness_v1',
@@ -81,19 +81,23 @@ export function saveConfig(config: TerminalConfig): void {
   safeWriteJson(KEYS.CONFIG, config);
 }
 
-export function loadFontScale(): FontScale {
+export function loadFontStep(): FontStep {
   try {
-    const val = localStorage.getItem(KEYS.FONT_SCALE);
-    if (val === 'sm' || val === 'md' || val === 'lg') return val;
-    return 'md';
+    const raw = localStorage.getItem(KEYS.FONT_STEP);
+    if (raw === null) return 0;
+    const num = Number(raw);
+    if (Number.isInteger(num) && num >= -3 && num <= 3) {
+      return num as FontStep;
+    }
+    return 0;
   } catch {
-    return 'md';
+    return 0;
   }
 }
 
-export function saveFontScale(scale: FontScale): void {
+export function saveFontStep(step: FontStep): void {
   try {
-    localStorage.setItem(KEYS.FONT_SCALE, scale);
+    localStorage.setItem(KEYS.FONT_STEP, String(step));
   } catch {
     // Ignore
   }

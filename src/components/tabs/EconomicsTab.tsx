@@ -79,7 +79,7 @@ const NumField: React.FC<NumFieldProps> = ({
         <label htmlFor={id} className="text-xs font-medium text-[#1C1917]">
           {label}
         </label>
-        <span className="text-[11px] text-[#57534E] shrink-0">{unit}</span>
+        <span className="text-xs text-[#57534E] shrink-0">{unit}</span>
       </div>
       <input
         id={id}
@@ -101,7 +101,7 @@ const NumField: React.FC<NumFieldProps> = ({
               key={p}
               type="button"
               onClick={() => onChange(p)}
-              className={`px-2 py-0.5 rounded text-[11px] font-mono-num border transition-colors ${
+              className={`px-2 py-0.5 rounded text-xs font-mono-num border transition-colors ${
                 value === p
                   ? 'bg-[#284B55] text-white border-[#284B55]'
                   : 'bg-white text-[#57534E] border-[#E5E0D8] hover:text-[#1C1917]'
@@ -113,7 +113,7 @@ const NumField: React.FC<NumFieldProps> = ({
         </div>
       )}
       {error && (
-        <p className="text-[11px] text-[#BE123C] mt-1" role="alert">
+        <p className="text-xs text-[#BE123C] mt-1" role="alert">
           {error}
         </p>
       )}
@@ -193,9 +193,9 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
   return (
     <div className="space-y-6 pb-20 lg:pb-0">
       {/* 65% left inputs / 35% right sticky summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-[65fr_35fr] gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)] gap-5 items-start">
         {/* Left column: Inputs & Charts */}
-        <div className="space-y-5">
+        <div className="space-y-5 min-w-0">
           <div className="bg-white border border-[#E5E0D8] rounded-lg p-5 space-y-5 print-card">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E0D8]">
               <div>
@@ -469,22 +469,22 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E0D8" vertical={false} />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: '#57534E', fontSize: 11 }}
+                      tick={{ fill: '#57534E', fontSize: '0.7rem' }}
                       axisLine={{ stroke: '#E5E0D8' }}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: '#57534E', fontSize: 11 }}
+                      tick={{ fill: '#57534E', fontSize: '0.7rem' }}
                       axisLine={false}
                       tickLine={false}
-                      width={48}
+                      width={52}
                     />
                     <Tooltip
                       formatter={(val) => [formatMoneyRub(Number(val ?? 0), 2), 'Цена']}
                       contentStyle={{
                         borderRadius: 8,
                         borderColor: '#E5E0D8',
-                        fontSize: 12,
+                        fontSize: '0.75rem',
                       }}
                     />
                     <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={44}>
@@ -510,22 +510,22 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
                     <CartesianGrid strokeDasharray="3 3" stroke="#E5E0D8" vertical={false} />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: '#57534E', fontSize: 10 }}
+                      tick={{ fill: '#57534E', fontSize: '0.68rem' }}
                       axisLine={{ stroke: '#E5E0D8' }}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: '#57534E', fontSize: 11 }}
+                      tick={{ fill: '#57534E', fontSize: '0.7rem' }}
                       axisLine={false}
                       tickLine={false}
-                      width={48}
+                      width={52}
                     />
                     <Tooltip
                       formatter={(val) => [formatMoneyRub(Number(val ?? 0), 2), 'Сумма']}
                       contentStyle={{
                         borderRadius: 8,
                         borderColor: '#E5E0D8',
-                        fontSize: 12,
+                        fontSize: '0.75rem',
                       }}
                     />
                     <Bar dataKey="value" radius={[4, 4, 0, 0]} maxBarSize={36}>
@@ -541,7 +541,7 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
         </div>
 
         {/* Right column (35%): Sticky Summary Panel */}
-        <aside className="lg:sticky lg:top-20 space-y-4">
+        <aside className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto space-y-4 min-w-0">
           <div className="bg-white border border-[#E5E0D8] rounded-lg p-5 space-y-4 print-card">
             <div className="pb-3 border-b border-[#E5E0D8]">
               <h2 className="text-base font-semibold text-[#1C1917]">
@@ -553,7 +553,7 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
             </div>
 
             {/* Unit Cost Comparison */}
-            <div className="space-y-2 text-[13px]">
+            <div className="space-y-2 text-sm">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[#57534E]">Себестоимость 1 шт. (в РФ)</span>
                 <span className="font-mono-num text-base font-bold text-[#1C1917]">
@@ -570,7 +570,7 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
 
             {/* Batch Budget & Min Order Indicator */}
             <div className="pt-3 border-t border-[#E5E0D8] space-y-2">
-              <div className="flex items-baseline justify-between gap-2 text-[13px]">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="text-[#57534E]">Бюджет на партию (в РФ)</span>
                 <span className="font-mono-num font-semibold text-[#1C1917]">
                   {formatMoneyRub(res.batchCostRub)}
@@ -625,7 +625,7 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
 
             {/* Gross vs Net Profit */}
             <div className="pt-3 border-t border-[#E5E0D8] space-y-2.5">
-              <div className="flex items-baseline justify-between gap-2 text-[13px]">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="text-[#57534E]">
                   {input.salesMode === 'marketplace'
                     ? 'Валовая разница до расходов МП'
@@ -690,7 +690,7 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
                     netMarginPct: res.netMarginPct,
                   })
                 }
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#B85C38] hover:bg-[#a14e2e] text-white text-[13px] font-medium transition-colors whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#B85C38] hover:bg-[#a14e2e] text-white text-sm font-medium transition-colors whitespace-nowrap"
               >
                 <ArrowRightCircle className="w-4 h-4 shrink-0" />
                 <span>Перенести в бриф «ЕВРОПА»</span>
@@ -699,7 +699,7 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
               <button
                 type="button"
                 onClick={onPrint}
-                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg border border-[#E5E0D8] bg-white hover:bg-[#F7F5F2] text-[#1C1917] text-[13px] font-medium transition-colors whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-4 rounded-lg border border-[#E5E0D8] bg-white hover:bg-[#F7F5F2] text-[#1C1917] text-sm font-medium transition-colors whitespace-nowrap"
               >
                 <Printer className="w-4 h-4 text-[#284B55] shrink-0" />
                 <span>Печать / PDF</span>
@@ -712,7 +712,7 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
       {/* Mobile bottom sticky summary bar (kept <= 15% of mobile viewport height) */}
       <div className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E5E0D8] px-4 py-2.5 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[11px] text-[#57534E] truncate">
+          <div className="text-xs text-[#57534E] truncate">
             Себест. {formatMoneyRub(res.landedUnitRub, 2)} · Прибыль
           </div>
           <div className="font-mono-num text-sm font-bold text-[#047857] truncate">

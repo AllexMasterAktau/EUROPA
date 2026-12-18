@@ -281,7 +281,7 @@ export const AssortmentTab: React.FC<AssortmentTabProps> = ({
             className="pt-3 border-t border-[#E5E0D8] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
           >
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 SKU / название
               </label>
               <input
@@ -295,7 +295,7 @@ export const AssortmentTab: React.FC<AssortmentTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 Категория
               </label>
               <input
@@ -307,7 +307,7 @@ export const AssortmentTab: React.FC<AssortmentTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 Закупка (€)
               </label>
               <input
@@ -326,7 +326,7 @@ export const AssortmentTab: React.FC<AssortmentTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 Розница (₽)
               </label>
               <input
@@ -345,7 +345,7 @@ export const AssortmentTab: React.FC<AssortmentTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 Комиссия МП (%)
               </label>
               <input
@@ -365,7 +365,7 @@ export const AssortmentTab: React.FC<AssortmentTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 Логистика МП (₽)
               </label>
               <input
@@ -384,7 +384,7 @@ export const AssortmentTab: React.FC<AssortmentTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 Возвраты (%)
               </label>
               <input
@@ -404,7 +404,7 @@ export const AssortmentTab: React.FC<AssortmentTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 Остаток (шт.)
               </label>
               <input

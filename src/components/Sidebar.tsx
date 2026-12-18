@@ -55,10 +55,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Desktop collapsible sidebar */}
       <aside
         className={`no-print hidden lg:flex flex-col shrink-0 bg-white border-r border-[#E5E0D8] transition-[width] duration-200 ${
-          collapsed ? 'w-[68px]' : 'w-[228px]'
+          collapsed ? 'w-[4.25rem]' : 'w-[14.75rem]'
         }`}
       >
-        <div className="h-16 px-3.5 border-b border-[#E5E0D8] flex items-center justify-between gap-2">
+        <div className="min-h-[4rem] h-auto py-3 px-3.5 border-b border-[#E5E0D8] flex items-center justify-between gap-2">
           <BrandLogo
             logoUrl={logoUrl}
             subtitle={subtitle}
@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={() => handlePick(item.id)}
                 title={collapsed ? item.label : undefined}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-[13px] font-medium transition-colors ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-[#284B55] text-white'
                     : 'text-[#57534E] hover:text-[#1C1917] hover:bg-[#F7F5F2]'
@@ -116,7 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
 
         {!collapsed && (
-          <div className="p-3.5 border-t border-[#E5E0D8] text-[11px] text-[#57534E] leading-relaxed">
+          <div className="p-3.5 border-t border-[#E5E0D8] text-xs text-[#57534E] leading-relaxed">
             Прямые контракты с фабриками Италии, Польши и Венгрии
           </div>
         )}
@@ -130,8 +130,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-[264px] max-w-[82vw] bg-white h-full border-r border-[#E5E0D8] flex flex-col">
-            <div className="h-14 px-4 border-b border-[#E5E0D8] flex items-center justify-between">
+          <aside className="relative z-10 w-[16.5rem] max-w-[85vw] bg-white h-full border-r border-[#E5E0D8] flex flex-col">
+            <div className="min-h-[3.5rem] h-auto py-2.5 px-4 border-b border-[#E5E0D8] flex items-center justify-between">
               <BrandLogo
                 logoUrl={logoUrl}
                 subtitle={subtitle}

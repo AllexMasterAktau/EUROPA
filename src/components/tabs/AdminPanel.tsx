@@ -455,7 +455,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             ] as const
           ).map((field) => (
             <div key={field.key}>
-              <label className="block text-[11px] font-medium text-[#1C1917] mb-1">
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
                 {field.label}
               </label>
               <input

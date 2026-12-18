@@ -216,7 +216,7 @@ export const BriefTab: React.FC<BriefTabProps> = ({
           </p>
         </div>
 
-        <pre className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-[#1C1917] bg-[#F7F5F2] border border-[#E5E0D8] rounded-lg p-4">
+        <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#1C1917] bg-[#F7F5F2] border border-[#E5E0D8] rounded-lg p-4">
           {previewText}
         </pre>
 

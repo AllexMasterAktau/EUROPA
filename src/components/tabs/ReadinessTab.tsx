@@ -92,7 +92,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                 >
                   Доступный бюджет
                 </label>
-                <span className="text-[11px] text-[#57534E]">€</span>
+                <span className="text-xs text-[#57534E]">€</span>
               </div>
               <input
                 id="ready-budget"
@@ -108,7 +108,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                 }
                 className="w-full px-3 py-2 rounded-lg border border-[#E5E0D8] bg-[#F7F5F2] focus:bg-white focus:border-[#284B55] focus:outline-none text-sm font-mono-num"
               />
-              <div className="text-[11px] font-mono-num text-[#57534E] mt-1">
+              <div className="text-xs font-mono-num text-[#57534E] mt-1">
                 ≈ {formatMoneyRub(evaluation.budgetRub)} по курсу{' '}
                 {config.defaults.eurRate.toFixed(2).replace('.', ',')} ₽
               </div>
@@ -123,7 +123,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                 >
                   Резерв на непредвиденное
                 </label>
-                <span className="text-[11px] text-[#57534E]">%</span>
+                <span className="text-xs text-[#57534E]">%</span>
               </div>
               <input
                 id="ready-reserve"
@@ -143,7 +143,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                 }
                 className="w-full px-3 py-2 rounded-lg border border-[#E5E0D8] bg-[#F7F5F2] focus:bg-white focus:border-[#284B55] focus:outline-none text-sm font-mono-num"
               />
-              <div className="text-[11px] text-[#57534E] mt-1">
+              <div className="text-xs text-[#57534E] mt-1">
                 Рекомендуемый коридор: 15–20%
               </div>
             </div>
@@ -157,7 +157,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                 >
                   Срок оборачиваемости
                 </label>
-                <span className="text-[11px] text-[#57534E]">дней</span>
+                <span className="text-xs text-[#57534E]">дней</span>
               </div>
               <input
                 id="ready-turnover"
@@ -185,7 +185,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                 >
                   Остаточный срок годности
                 </label>
-                <span className="text-[11px] text-[#57534E]">мес.</span>
+                <span className="text-xs text-[#57534E]">мес.</span>
               </div>
               <input
                 id="ready-shelf"
@@ -269,13 +269,13 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
               <div className="bg-[#F7F5F2] border border-[#E5E0D8] rounded-lg p-3">
                 <div className="text-xs text-[#57534E]">На закупку фабрике</div>
                 <div className="font-mono-num font-bold text-[#284B55] mt-1">
                   {formatMoneyEur(evaluation.netPurchaseCapacityEur)}
                 </div>
-                <div className="font-mono-num text-[11px] text-[#57534E] mt-0.5">
+                <div className="font-mono-num text-xs text-[#57534E] mt-0.5">
                   {formatMoneyRub(evaluation.netPurchaseCapacityEur * config.defaults.eurRate)}
                 </div>
               </div>
@@ -285,7 +285,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                 <div className="font-mono-num font-bold text-[#1C1917] mt-1">
                   {formatMoneyRub(evaluation.logisticsAndDocsRub)}
                 </div>
-                <div className="text-[11px] text-[#57534E] mt-0.5">
+                <div className="text-xs text-[#57534E] mt-0.5">
                   Логистика, таможня, ЧЗ
                 </div>
               </div>
@@ -297,7 +297,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                 <div className="font-mono-num font-bold text-[#1C1917] mt-1">
                   {formatMoneyRub(evaluation.reserveRub)}
                 </div>
-                <div className="text-[11px] text-[#57534E] mt-0.5">
+                <div className="text-xs text-[#57534E] mt-0.5">
                   Курс и доп. расходы
                 </div>
               </div>
@@ -321,7 +321,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                   className="pb-3 border-b border-[#E5E0D8] last:border-b-0 last:pb-0 space-y-1.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[13px] font-medium text-[#1C1917]">
+                    <span className="text-sm font-medium text-[#1C1917]">
                       {row.title}
                     </span>
                     <StatusBadge level={row.item.level} label={row.item.label} />
@@ -360,7 +360,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
               {evaluation.recommendationSteps.map((step, idx) => (
                 <li
                   key={idx}
-                  className="text-[13px] text-[#1C1917] leading-relaxed flex items-start gap-2"
+                  className="text-sm text-[#1C1917] leading-relaxed flex items-start gap-2"
                 >
                   <span className="font-mono-num text-xs font-semibold text-[#B85C38] mt-0.5">
                     0{idx + 1}.
@@ -378,7 +378,7 @@ export const ReadinessTab: React.FC<ReadinessTabProps> = ({
                     `${formatMoneyEur(input.budgetEur)} (${formatMoneyRub(evaluation.budgetRub)})`
                   )
                 }
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B85C38] hover:bg-[#a14e2e] text-white text-[13px] font-medium transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B85C38] hover:bg-[#a14e2e] text-white text-sm font-medium transition-colors"
               >
                 <ArrowRightCircle className="w-4 h-4" />
                 <span>Заполнить бриф с этим бюджетом</span>

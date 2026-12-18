@@ -7,7 +7,20 @@ export type TabId =
   | 'faq'
   | 'admin';
 
-export type FontScale = 'sm' | 'md' | 'lg';
+export type FontStep = -3 | -2 | -1 | 0 | 1 | 2 | 3;
+
+export const FONT_STEP_PX: Record<FontStep, number> = {
+  [-3]: 13,
+  [-2]: 15,
+  [-1]: 17,
+  [0]: 19,
+  [1]: 21,
+  [2]: 23,
+  [3]: 25,
+};
+
+export const FONT_STEP_MIN: FontStep = -3;
+export const FONT_STEP_MAX: FontStep = 3;
 
 export type BusinessChannel =
   | 'Салон красоты'

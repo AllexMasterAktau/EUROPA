@@ -58,7 +58,7 @@ export const MessengerActions: React.FC<MessengerActionsProps> = ({
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#284B55] hover:bg-[#1f3c44] text-white text-[13px] font-medium transition-colors whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#284B55] hover:bg-[#1f3c44] text-white text-sm font-medium transition-colors whitespace-nowrap"
         >
           <MessageCircle className="w-4 h-4 shrink-0" />
           <span>WhatsApp</span>
@@ -68,7 +68,7 @@ export const MessengerActions: React.FC<MessengerActionsProps> = ({
           href={telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#284B55] hover:bg-[#1f3c44] text-white text-[13px] font-medium transition-colors whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#284B55] hover:bg-[#1f3c44] text-white text-sm font-medium transition-colors whitespace-nowrap"
         >
           <Send className="w-4 h-4 shrink-0" />
           <span>Telegram</span>
@@ -79,7 +79,7 @@ export const MessengerActions: React.FC<MessengerActionsProps> = ({
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleCopyForMax}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#B85C38] hover:bg-[#a14e2e] text-white text-[13px] font-medium transition-colors whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#B85C38] hover:bg-[#a14e2e] text-white text-sm font-medium transition-colors whitespace-nowrap"
         >
           <ExternalLink className="w-4 h-4 shrink-0" />
           <span>MAX (текст в буфер)</span>
@@ -88,7 +88,7 @@ export const MessengerActions: React.FC<MessengerActionsProps> = ({
         <button
           type="button"
           onClick={handleCopyText}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5E0D8] bg-white hover:bg-[#F7F5F2] text-[#1C1917] text-[13px] font-medium transition-colors whitespace-nowrap"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#E5E0D8] bg-white hover:bg-[#F7F5F2] text-[#1C1917] text-sm font-medium transition-colors whitespace-nowrap"
         >
           <Copy className="w-4 h-4 text-[#57534E] shrink-0" />
           <span>{secondaryCopyLabel}</span>

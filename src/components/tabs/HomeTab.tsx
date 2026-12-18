@@ -63,7 +63,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                     <div className="w-14 h-14 rounded-lg bg-[#284B55] text-white flex items-center justify-center text-xl font-semibold tracking-tight">
                       АП
                     </div>
-                    <span className="text-[11px] leading-snug text-[#57534E]">
+                    <span className="text-xs leading-snug text-[#57534E]">
                       Фото эксперта — загрузите в настройках
                     </span>
                   </div>
@@ -97,7 +97,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               {EXPERT_CREDENTIALS.map((item, idx) => (
                 <li
                   key={idx}
-                  className="text-[13px] text-[#1C1917] leading-relaxed flex items-start gap-2"
+                  className="text-sm text-[#1C1917] leading-relaxed flex items-start gap-2"
                 >
                   <span className="font-mono-num text-xs font-semibold text-[#284B55] mt-0.5 shrink-0">
                     0{idx + 1}.
@@ -181,7 +181,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 }
                 className="europa-range w-full"
               />
-              <div className="flex justify-between text-[11px] font-mono-num text-[#57534E] mt-1">
+              <div className="flex justify-between text-xs font-mono-num text-[#57534E] mt-1">
                 <span>700 €</span>
                 <span>5 000 €</span>
                 <span>10 000 €</span>
@@ -230,7 +230,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
         <h2 className="text-base font-semibold text-[#1C1917]">
           Какую боль решает система
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {PAIN_POINTS.map((pain, idx) => (
             <div
               key={idx}
@@ -239,7 +239,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <div className="font-mono-num text-xs font-semibold text-[#B85C38]">
                 0{idx + 1}
               </div>
-              <h3 className="text-[13px] font-semibold text-[#1C1917] leading-snug">
+              <h3 className="text-sm font-semibold text-[#1C1917] leading-snug">
                 {pain.title}
               </h3>
               <p className="text-xs text-[#57534E] leading-relaxed">{pain.text}</p>
@@ -266,7 +266,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <h3 className="text-sm font-semibold text-[#1C1917] leading-snug">
                 {item.title}
               </h3>
-              <p className="text-[13px] text-[#57534E] leading-relaxed">{item.text}</p>
+              <p className="text-sm text-[#57534E] leading-relaxed">{item.text}</p>
             </div>
           ))}
         </div>
@@ -287,7 +287,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </div>
                 <span className="text-xs font-semibold text-[#047857]">{c.metric}</span>
               </div>
-              <p className="text-[13px] text-[#57534E] leading-relaxed">{c.summary}</p>
+              <p className="text-sm text-[#57534E] leading-relaxed">{c.summary}</p>
             </div>
           ))}
         </div>
