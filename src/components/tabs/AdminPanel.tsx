@@ -7,14 +7,33 @@ import {
   Trash2,
   LogOut,
   Check,
+  RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../../data/defaults';
-import { FaqItem, TerminalConfig } from '../../types/terminal';
+import {
+  CurrencyMode,
+  CurrencyState,
+  FaqItem,
+  TerminalConfig,
+} from '../../types/terminal';
+import { formatNumber } from '../../utils/calculations';
+import {
+  EUR_RATE_MAX,
+  EUR_RATE_MIN,
+  formatCbrDate,
+  formatSyncDateTime,
+} from '../../utils/currency';
 import { exportConfigJson } from '../../utils/storage';
 import { DefaultLogoSvg } from '../BrandLogo';
 
 interface AdminPanelProps {
   config: TerminalConfig;
+  currency: CurrencyState;
+  syncLoading: boolean;
+  syncError: string | null;
+  onSyncCbr: () => void;
+  onChangeCurrency: (next: CurrencyState) => void;
   onUpdateConfig: (next: TerminalConfig) => void;
   onResetAll: () => void;
   onExit: () => void;
@@ -22,6 +41,11 @@ interface AdminPanelProps {
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   config,
+  currency,
+  syncLoading,
+  syncError,
+  onSyncCbr,
+  onChangeCurrency,
   onUpdateConfig,
   onResetAll,
   onExit,
@@ -434,15 +458,135 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       </section>
 
       {/* 3. Default Calc Parameters */}
-      <section className="bg-white border border-[#E5E0D8] rounded-lg p-5 space-y-4">
+      <section className="bg-white border border-[#E5E0D8] rounded-lg p-5 space-y-5">
         <h3 className="text-sm font-semibold text-[#1C1917] pb-2.5 border-b border-[#E5E0D8]">
           3. Параметры расчётов по умолчанию
         </h3>
 
+        {/* Currency management sub-block */}
+        <div className="p-4 rounded-lg bg-[#F7F5F2] border border-[#E5E0D8] space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-semibold text-[#1C1917]">
+                Управление курсом EUR/RUB (ЦБ РФ и наценка)
+              </div>
+              <div className="text-xs text-[#57534E] mt-0.5">
+                Курс ЦБ:{' '}
+                <span className="font-mono-num font-semibold text-[#1C1917]">
+                  {currency.cbrEurRate !== null
+                    ? `${formatNumber(currency.cbrEurRate, 2)} ₽`
+                    : 'не загружен'}
+                </span>{' '}
+                · Дата ЦБ: {formatCbrDate(currency.cbrDate)} · Обновлено:{' '}
+                {formatSyncDateTime(currency.lastSyncedAt)}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={onSyncCbr}
+              disabled={syncLoading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#284B55] hover:bg-[#1f3c44] text-white text-xs font-medium transition-colors disabled:opacity-60 whitespace-nowrap"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${syncLoading ? 'animate-spin' : ''}`}
+              />
+              <span>
+                {syncLoading
+                  ? 'Синхронизация...'
+                  : 'Синхронизировать с ЦБ РФ сейчас'}
+              </span>
+            </button>
+          </div>
+
+          {syncError && (
+            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[#B45309]/10 border border-[#B45309]/25 text-xs text-[#B45309]">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{syncError}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
+                Режим по умолчанию для новых посетителей
+              </label>
+              <select
+                value={config.defaults.defaultCurrencyMode}
+                onChange={(e) => {
+                  const mode = e.target.value as CurrencyMode;
+                  onUpdateConfig({
+                    ...config,
+                    defaults: { ...config.defaults, defaultCurrencyMode: mode },
+                  });
+                  onChangeCurrency({ ...currency, mode });
+                }}
+                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5E0D8] bg-white text-xs focus:border-[#284B55] focus:outline-none"
+              >
+                <option value="auto">Авто (ЦБ РФ)</option>
+                <option value="manual">Вручную (резервный курс)</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
+                Резервный курс оффлайн ({EUR_RATE_MIN}–{EUR_RATE_MAX} ₽)
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                min={EUR_RATE_MIN}
+                max={EUR_RATE_MAX}
+                value={config.defaults.eurRate}
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value);
+                  if (!Number.isFinite(val)) return;
+                  const clamped = Math.min(
+                    EUR_RATE_MAX,
+                    Math.max(EUR_RATE_MIN, val)
+                  );
+                  onUpdateConfig({
+                    ...config,
+                    defaults: { ...config.defaults, eurRate: clamped },
+                  });
+                }}
+                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5E0D8] bg-white text-xs font-mono-num focus:border-[#284B55] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#1C1917] mb-1">
+                Наценка на оплату в евро (%)
+              </label>
+              <input
+                type="number"
+                step="0.5"
+                min={0}
+                max={50}
+                value={config.defaults.defaultConversionMarkupPct}
+                onChange={(e) => {
+                  const val = Math.min(
+                    50,
+                    Math.max(0, parseFloat(e.target.value) || 0)
+                  );
+                  onUpdateConfig({
+                    ...config,
+                    defaults: {
+                      ...config.defaults,
+                      defaultConversionMarkupPct: val,
+                    },
+                  });
+                  onChangeCurrency({ ...currency, conversionMarkupPct: val });
+                }}
+                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5E0D8] bg-white text-xs font-mono-num focus:border-[#284B55] focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {(
             [
-              { key: 'eurRate', label: 'Курс EUR/RUB', step: '0.1' },
               { key: 'factoryPriceEur', label: 'Цена фабрики (€)', step: '0.1' },
               { key: 'logisticsPerUnitRub', label: 'Логистика (₽/шт)', step: '1' },
               { key: 'customsPerUnitRub', label: 'Таможня/ЧЗ (₽/шт)', step: '1' },

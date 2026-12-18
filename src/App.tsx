@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_BRIEF,
   DEFAULT_CONFIG,
@@ -15,6 +15,7 @@ import {
 import {
   BriefInput,
   BusinessChannel,
+  CurrencyState,
   EconomicsInput,
   FONT_STEP_PX,
   FontStep,
@@ -25,9 +26,12 @@ import {
   TerminalConfig,
 } from './types/terminal';
 import { calculateEconomics } from './utils/calculations';
+import { fetchCbrRates, getEffectiveEurRate } from './utils/currency';
 import {
+  createDefaultCurrencyState,
   loadBrief,
   loadConfig,
+  loadCurrencyState,
   loadEconomics,
   loadFontStep,
   loadQuickCalc,
@@ -36,6 +40,7 @@ import {
   resetAllTerminalData,
   saveBrief,
   saveConfig,
+  saveCurrencyState,
   saveEconomics,
   saveFontStep,
   saveQuickCalc,
@@ -59,6 +64,11 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [fontStep, setFontStep] = useState<FontStep>(() => loadFontStep());
+  const [currency, setCurrency] = useState<CurrencyState>(() =>
+    loadCurrencyState(loadConfig().defaults)
+  );
+  const [syncLoading, setSyncLoading] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const [quickCalc, setQuickCalc] = useState<QuickCalcState>(() => loadQuickCalc());
   const [economicsInput, setEconomicsInput] = useState<EconomicsInput>(() =>
@@ -69,9 +79,6 @@ export default function App() {
   );
   const [skus, setSkus] = useState<SkuItem[]>(() => loadSkus());
   const [brief, setBrief] = useState<BriefInput>(() => loadBrief());
-  const [linkedBriefEcon, setLinkedBriefEcon] = useState<
-    { unitCostRub: number; savingsRub: number; netMarginPct: number } | undefined
-  >(undefined);
 
   const [pinModalOpen, setPinModalOpen] = useState(false);
 
@@ -80,6 +87,72 @@ export default function App() {
     document.documentElement.style.fontSize = `${FONT_STEP_PX[fontStep]}px`;
     saveFontStep(fontStep);
   }, [fontStep]);
+
+  const handleChangeCurrency = useCallback((next: CurrencyState) => {
+    setCurrency(next);
+    saveCurrencyState(next);
+  }, []);
+
+  const syncWithCbr = useCallback(async (isInitialAuto = false) => {
+    setSyncLoading(true);
+    try {
+      const result = await fetchCbrRates();
+      setCurrency((prev) => {
+        const updated: CurrencyState = {
+          ...prev,
+          cbrEurRate: result.eurRate,
+          cbrUsdRate: result.usdRate,
+          cbrDate: result.cbrDate,
+          lastSyncedAt: result.syncedAt,
+        };
+        saveCurrencyState(updated);
+        return updated;
+      });
+      setSyncError(null);
+    } catch {
+      if (!isInitialAuto || currency.mode === 'auto') {
+        setSyncError('Не удалось обновить курс ЦБ, используется сохранённое значение');
+      }
+    } finally {
+      setSyncLoading(false);
+    }
+  }, [currency.mode]);
+
+  useEffect(() => {
+    syncWithCbr(true);
+    // Run initial CBR rate sync once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const effectiveEurRate = getEffectiveEurRate(currency, config.defaults.eurRate);
+
+  const effectiveConfig = useMemo<TerminalConfig>(
+    () => ({
+      ...config,
+      defaults: {
+        ...config.defaults,
+        eurRate: effectiveEurRate,
+      },
+    }),
+    [config, effectiveEurRate]
+  );
+
+  const effectiveEconomicsInput = useMemo<EconomicsInput>(
+    () => ({
+      ...economicsInput,
+      eurRate: effectiveEurRate,
+    }),
+    [economicsInput, effectiveEurRate]
+  );
+
+  const liveBriefEconomics = useMemo(() => {
+    const res = calculateEconomics(effectiveEconomicsInput);
+    return {
+      unitCostRub: res.landedUnitRub,
+      savingsRub: res.savingsVsWholesaleRub,
+      netMarginPct: res.netMarginPct,
+    };
+  }, [effectiveEconomicsInput]);
 
   const handleUpdateConfig = (next: TerminalConfig) => {
     setConfig(next);
@@ -125,7 +198,7 @@ export default function App() {
 
     const nextEcon: EconomicsInput = {
       ...economicsInput,
-      eurRate: config.defaults.eurRate,
+      eurRate: effectiveEurRate,
       quantity: qty,
       salesMode: channel === 'Селлер WB и Ozon' ? 'marketplace' : 'wholesale',
     };
@@ -147,23 +220,12 @@ export default function App() {
       channel: summary.channelIsMp ? 'Селлер WB и Ozon' : quickCalc.channel,
     };
     handleChangeBrief(nextBrief);
-    setLinkedBriefEcon({
-      unitCostRub: summary.unitCostRub,
-      savingsRub: summary.savingsRub,
-      netMarginPct: summary.netMarginPct,
-    });
     setActiveTab('brief');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleGoToBriefFromReadiness = (budgetText: string) => {
     handleChangeBrief({ ...brief, budgetText });
-    const res = calculateEconomics(economicsInput);
-    setLinkedBriefEcon({
-      unitCostRub: res.landedUnitRub,
-      savingsRub: res.savingsVsWholesaleRub,
-      netMarginPct: res.netMarginPct,
-    });
     setActiveTab('brief');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -171,13 +233,15 @@ export default function App() {
   const handleResetAll = () => {
     resetAllTerminalData();
     setConfig(DEFAULT_CONFIG);
+    setCurrency(createDefaultCurrencyState(DEFAULT_CONFIG.defaults));
+    setSyncError(null);
     setQuickCalc(DEFAULT_QUICK_CALC);
     setEconomicsInput(createEconomicsFromDefaults(DEFAULT_CONFIG.defaults));
     setReadinessInput(DEFAULT_READINESS);
     setSkus(DEFAULT_SKUS);
     setBrief(DEFAULT_BRIEF);
-    setLinkedBriefEcon(undefined);
     setFontStep(0);
+    syncWithCbr(true);
   };
 
   const handlePrint = () => {
@@ -185,14 +249,6 @@ export default function App() {
   };
 
   const handleSelectTab = (tab: TabId) => {
-    if (tab === 'brief' && !linkedBriefEcon) {
-      const res = calculateEconomics(economicsInput);
-      setLinkedBriefEcon({
-        unitCostRub: res.landedUnitRub,
-        savingsRub: res.savingsVsWholesaleRub,
-        netMarginPct: res.netMarginPct,
-      });
-    }
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -214,9 +270,13 @@ export default function App() {
       <div className="flex-1 min-w-0 flex flex-col">
         <Header
           activeTab={activeTab}
-          eurRate={
-            activeTab === 'economics' ? economicsInput.eurRate : config.defaults.eurRate
-          }
+          eurRate={effectiveEurRate}
+          currency={currency}
+          fallbackEurRate={config.defaults.eurRate}
+          syncLoading={syncLoading}
+          syncError={syncError}
+          onSyncCbr={() => syncWithCbr(false)}
+          onChangeCurrency={handleChangeCurrency}
           fontStep={fontStep}
           onChangeFontStep={setFontStep}
           onPrint={handlePrint}
@@ -233,14 +293,14 @@ export default function App() {
           </div>
           <div className="text-xs text-[#57534E]">
             Дата формирования: {new Date().toLocaleDateString('ru-RU')} · Курс EUR/RUB:{' '}
-            {economicsInput.eurRate.toFixed(2).replace('.', ',')} ₽
+            {effectiveEurRate.toFixed(2).replace('.', ',')} ₽
           </div>
         </div>
 
         <main className="flex-1 p-4 sm:p-6 max-w-[82rem] w-full mx-auto print-full-width">
           {activeTab === 'home' && (
             <HomeTab
-              config={config}
+              config={effectiveConfig}
               quickCalc={quickCalc}
               onChangeQuickCalc={handleChangeQuickCalc}
               onGoToFullCalculator={handleGoToFullCalculator}
@@ -249,11 +309,15 @@ export default function App() {
 
           {activeTab === 'economics' && (
             <EconomicsTab
-              config={config}
-              input={economicsInput}
+              config={effectiveConfig}
+              input={effectiveEconomicsInput}
+              currency={currency}
+              syncLoading={syncLoading}
+              onSyncCbr={() => syncWithCbr(false)}
+              onChangeCurrency={handleChangeCurrency}
               onChange={handleChangeEconomics}
               onReset={() =>
-                handleChangeEconomics(createEconomicsFromDefaults(config.defaults))
+                handleChangeEconomics(createEconomicsFromDefaults(effectiveConfig.defaults))
               }
               onTransferToBrief={handleTransferToBrief}
               onPrint={handlePrint}
@@ -262,7 +326,7 @@ export default function App() {
 
           {activeTab === 'readiness' && (
             <ReadinessTab
-              config={config}
+              config={effectiveConfig}
               input={readinessInput}
               onChange={handleChangeReadiness}
               onReset={() => handleChangeReadiness(DEFAULT_READINESS)}
@@ -272,7 +336,7 @@ export default function App() {
 
           {activeTab === 'assortment' && (
             <AssortmentTab
-              config={config}
+              config={effectiveConfig}
               skus={skus}
               onChangeSkus={handleChangeSkus}
               onResetSkus={() => handleChangeSkus(DEFAULT_SKUS)}
@@ -281,9 +345,9 @@ export default function App() {
 
           {activeTab === 'brief' && (
             <BriefTab
-              config={config}
+              config={effectiveConfig}
               brief={brief}
-              linkedEconomics={linkedBriefEcon}
+              linkedEconomics={liveBriefEconomics}
               onChange={handleChangeBrief}
               onReset={() => handleChangeBrief(DEFAULT_BRIEF)}
             />
@@ -294,6 +358,11 @@ export default function App() {
           {activeTab === 'admin' && (
             <AdminPanel
               config={config}
+              currency={currency}
+              syncLoading={syncLoading}
+              syncError={syncError}
+              onSyncCbr={() => syncWithCbr(false)}
+              onChangeCurrency={handleChangeCurrency}
               onUpdateConfig={handleUpdateConfig}
               onResetAll={handleResetAll}
               onExit={() => setActiveTab('home')}
@@ -302,7 +371,7 @@ export default function App() {
         </main>
 
         <footer className="mt-auto border-t border-[#E5E0D8] bg-white px-4 sm:px-6 py-4 text-xs text-[#57534E]">
-          <div className="max-w-[1260px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="max-w-[82rem] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="font-medium text-[#1C1917]">
               Расчётная модель подготовлена в Intelligent Business Systems®
             </div>

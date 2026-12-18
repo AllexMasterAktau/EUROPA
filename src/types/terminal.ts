@@ -32,6 +32,18 @@ export type SalesMode = 'wholesale' | 'marketplace';
 
 export type FactoryPriceMode = 'discounted' | 'base';
 
+export type CurrencyMode = 'auto' | 'manual';
+
+export interface CurrencyState {
+  mode: CurrencyMode;
+  cbrEurRate: number | null;
+  cbrUsdRate: number | null;
+  cbrDate: string | null;
+  lastSyncedAt: string | null;
+  manualEurRate: number;
+  conversionMarkupPct: number;
+}
+
 export interface ProfileSettings {
   name: string;
   subtitle: string;
@@ -50,6 +62,8 @@ export interface MessengerSettings {
 
 export interface DefaultCalcParams {
   eurRate: number;
+  defaultCurrencyMode: CurrencyMode;
+  defaultConversionMarkupPct: number;
   factoryPriceEur: number;
   baseFactoryPriceEur: number;
   factoryDiscountPct: number;

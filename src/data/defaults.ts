@@ -24,6 +24,8 @@ export const DEFAULT_CONFIG: TerminalConfig = {
   },
   defaults: {
     eurRate: 94.0,
+    defaultCurrencyMode: 'auto',
+    defaultConversionMarkupPct: 0,
     factoryPriceEur: 2.8,
     baseFactoryPriceEur: 7.0,
     factoryDiscountPct: 60,

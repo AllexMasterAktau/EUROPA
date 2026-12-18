@@ -8,6 +8,8 @@ import {
 } from '../data/defaults';
 import {
   BriefInput,
+  CurrencyState,
+  DefaultCalcParams,
   EconomicsInput,
   FontStep,
   QuickCalcState,
@@ -19,6 +21,7 @@ import {
 const KEYS = {
   CONFIG: 'europa_terminal_config_v1',
   FONT_STEP: 'europa_font_step_v2',
+  CURRENCY: 'europa_terminal_currency_v1',
   QUICK_CALC: 'europa_terminal_quick_calc_v1',
   ECONOMICS: 'europa_terminal_economics_v1',
   READINESS: 'europa_terminal_readiness_v1',
@@ -101,6 +104,57 @@ export function saveFontStep(step: FontStep): void {
   } catch {
     // Ignore
   }
+}
+
+export function createDefaultCurrencyState(
+  defaults: DefaultCalcParams
+): CurrencyState {
+  return {
+    mode: defaults.defaultCurrencyMode || 'auto',
+    cbrEurRate: null,
+    cbrUsdRate: null,
+    cbrDate: null,
+    lastSyncedAt: null,
+    manualEurRate: defaults.eurRate || 94.0,
+    conversionMarkupPct: defaults.defaultConversionMarkupPct ?? 0,
+  };
+}
+
+export function loadCurrencyState(defaults: DefaultCalcParams): CurrencyState {
+  const base = createDefaultCurrencyState(defaults);
+  const parsed = safeReadJson<Partial<CurrencyState>>(KEYS.CURRENCY, {});
+  return {
+    mode:
+      parsed.mode === 'auto' || parsed.mode === 'manual' ? parsed.mode : base.mode,
+    cbrEurRate:
+      typeof parsed.cbrEurRate === 'number' && Number.isFinite(parsed.cbrEurRate)
+        ? parsed.cbrEurRate
+        : null,
+    cbrUsdRate:
+      typeof parsed.cbrUsdRate === 'number' && Number.isFinite(parsed.cbrUsdRate)
+        ? parsed.cbrUsdRate
+        : null,
+    cbrDate: typeof parsed.cbrDate === 'string' ? parsed.cbrDate : null,
+    lastSyncedAt:
+      typeof parsed.lastSyncedAt === 'string' ? parsed.lastSyncedAt : null,
+    manualEurRate:
+      typeof parsed.manualEurRate === 'number' &&
+      Number.isFinite(parsed.manualEurRate) &&
+      parsed.manualEurRate >= 50 &&
+      parsed.manualEurRate <= 300
+        ? parsed.manualEurRate
+        : base.manualEurRate,
+    conversionMarkupPct:
+      typeof parsed.conversionMarkupPct === 'number' &&
+      Number.isFinite(parsed.conversionMarkupPct) &&
+      parsed.conversionMarkupPct >= 0
+        ? parsed.conversionMarkupPct
+        : base.conversionMarkupPct,
+  };
+}
+
+export function saveCurrencyState(state: CurrencyState): void {
+  safeWriteJson(KEYS.CURRENCY, state);
 }
 
 export function loadQuickCalc(): QuickCalcState {

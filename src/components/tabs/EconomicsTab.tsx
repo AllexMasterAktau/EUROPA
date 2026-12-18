@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -9,8 +9,15 @@ import {
   ResponsiveContainer,
   Cell,
 } from 'recharts';
-import { RotateCcw, Printer, ArrowRightCircle, CheckCircle2, AlertTriangle } from 'lucide-react';
-import { EconomicsInput, TerminalConfig } from '../../types/terminal';
+import {
+  RotateCcw,
+  Printer,
+  ArrowRightCircle,
+  CheckCircle2,
+  AlertTriangle,
+  RefreshCw,
+} from 'lucide-react';
+import { CurrencyState, EconomicsInput, TerminalConfig } from '../../types/terminal';
 import {
   calculateEconomics,
   formatMoneyEur,
@@ -18,10 +25,20 @@ import {
   formatNumber,
   formatPercent,
 } from '../../utils/calculations';
+import {
+  EUR_RATE_MAX,
+  EUR_RATE_MIN,
+  round2,
+  validateEurRate,
+} from '../../utils/currency';
 
 interface EconomicsTabProps {
   config: TerminalConfig;
   input: EconomicsInput;
+  currency: CurrencyState;
+  syncLoading: boolean;
+  onSyncCbr: () => void;
+  onChangeCurrency: (next: CurrencyState) => void;
   onChange: (next: EconomicsInput) => void;
   onReset: () => void;
   onTransferToBrief: (summary: {
@@ -123,12 +140,44 @@ const NumField: React.FC<NumFieldProps> = ({
 
 export const EconomicsTab: React.FC<EconomicsTabProps> = ({
   input,
+  currency,
+  syncLoading,
+  onSyncCbr,
+  onChangeCurrency,
   onChange,
   onReset,
   onTransferToBrief,
   onPrint,
 }) => {
   const res = calculateEconomics(input);
+  const [eurDraft, setEurDraft] = useState<string>(String(input.eurRate));
+  const [eurFieldError, setEurFieldError] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    setEurDraft(String(input.eurRate));
+    setEurFieldError(undefined);
+  }, [input.eurRate]);
+
+  const handleEurRateChange = (raw: string) => {
+    setEurDraft(raw);
+    const normalized = raw.replace(',', '.').trim();
+    if (!normalized) {
+      setEurFieldError('Введите курс EUR/RUB');
+      return;
+    }
+    const parsed = Number(normalized);
+    const err = validateEurRate(Number.isFinite(parsed) ? parsed : null);
+    setEurFieldError(err);
+    if (!err) {
+      const nextRate = round2(parsed);
+      onChangeCurrency({
+        ...currency,
+        mode: 'manual',
+        manualEurRate: nextRate,
+      });
+      onChange({ ...input, eurRate: nextRate });
+    }
+  };
 
   const chartComparisonData = [
     {
@@ -187,7 +236,6 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
     },
   ];
 
-  const eurRateError = input.eurRate <= 0 ? 'Курс должен быть больше 0' : undefined;
   const qtyError = input.quantity < 1 ? 'Минимум 1 шт.' : undefined;
 
   return (
@@ -251,16 +299,64 @@ export const EconomicsTab: React.FC<EconomicsTabProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <NumField
-                  id="econ-eur-rate"
-                  label="Курс EUR/RUB"
-                  unit="₽"
-                  step="0.1"
-                  min={1}
-                  value={input.eurRate}
-                  onChange={(v) => onChange({ ...input, eurRate: v })}
-                  error={eurRateError}
-                />
+                <div>
+                  <div className="flex items-baseline justify-between gap-2 mb-1">
+                    <label
+                      htmlFor="econ-eur-rate"
+                      className="text-xs font-medium text-[#1C1917]"
+                    >
+                      Курс EUR/RUB
+                    </label>
+                    <span className="text-xs text-[#57534E] shrink-0">
+                      ₽ ({currency.mode === 'auto' ? 'Авто ЦБ' : 'Вручную'})
+                    </span>
+                  </div>
+                  <input
+                    id="econ-eur-rate"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.1"
+                    min={EUR_RATE_MIN}
+                    max={EUR_RATE_MAX}
+                    value={eurDraft}
+                    onChange={(e) => handleEurRateChange(e.target.value)}
+                    className={`w-full px-3 py-2 rounded-lg border text-sm font-mono-num text-[#1C1917] bg-[#F7F5F2] focus:bg-white focus:outline-none transition-colors ${
+                      eurFieldError
+                        ? 'border-[#BE123C]'
+                        : 'border-[#E5E0D8] focus:border-[#284B55]'
+                    }`}
+                  />
+                  {eurFieldError && (
+                    <p className="text-xs text-[#BE123C] mt-1" role="alert">
+                      {eurFieldError}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                    {currency.mode === 'manual' ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChangeCurrency({ ...currency, mode: 'auto' })
+                        }
+                        className="px-2 py-0.5 rounded text-xs border border-[#E5E0D8] bg-white text-[#284B55] hover:bg-[#F7F5F2] transition-colors"
+                      >
+                        Вернуть ЦБ РФ
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={onSyncCbr}
+                        disabled={syncLoading}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs border border-[#E5E0D8] bg-white text-[#284B55] hover:bg-[#F7F5F2] transition-colors disabled:opacity-60"
+                      >
+                        <RefreshCw
+                          className={`w-3 h-3 ${syncLoading ? 'animate-spin' : ''}`}
+                        />
+                        <span>Обновить ЦБ</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
 
                 {input.factoryPriceMode === 'discounted' ? (
                   <NumField
