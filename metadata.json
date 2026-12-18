@@ -1,0 +1,8 @@
+{
+  "name": "Терминал «ЕВРОПА» — Алина Пряхина",
+  "description": "Расчётно-аналитический терминал прямых закупок европейской косметики с фабрик для магазинов, салонов красоты, оптовиков и селлеров Wildberries / Ozon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
