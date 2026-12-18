@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import {
   CHANNEL_OPTIONS,
   CLIENT_CASES,
@@ -274,7 +275,18 @@ export const HomeTab: React.FC<HomeTabProps> = ({
 
       {/* Client Cases (2 compact cards) */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-[#1C1917]">Кейсы клиентов</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold text-[#1C1917]">Кейсы клиентов</h2>
+          <a
+            href="https://t.me/pryakhina_otzyvy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="no-print inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E0D8] bg-white hover:bg-[#F7F5F2] text-sm font-medium text-[#284B55] transition-colors whitespace-nowrap shrink-0"
+          >
+            <ExternalLink className="w-4 h-4 shrink-0" />
+            <span>Все кейсы</span>
+          </a>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {CLIENT_CASES.map((c) => (
             <div
