@@ -228,7 +228,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       {/* Pain Points (5 concise cards) */}
       <section className="space-y-3">
         <h2 className="text-base font-semibold text-[#1C1917]">
-          Какую боль решает система
+          Какую проблему решает система
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {PAIN_POINTS.map((pain, idx) => (
