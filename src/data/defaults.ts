@@ -7,6 +7,8 @@ import {
   TerminalConfig,
 } from '../types/terminal';
 
+export const DEVELOPER_TG_URL = 'https://t.me/AllexMaster';
+
 export const DEFAULT_CONFIG: TerminalConfig = {
   profile: {
     name: 'Алина Пряхина',

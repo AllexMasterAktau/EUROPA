@@ -10,6 +10,7 @@ import {
   DEFAULT_QUICK_CALC,
   DEFAULT_READINESS,
   DEFAULT_SKUS,
+  DEVELOPER_TG_URL,
   createEconomicsFromDefaults,
 } from './data/defaults';
 import {
@@ -371,13 +372,32 @@ export default function App() {
         </main>
 
         <footer className="mt-auto border-t border-[#E5E0D8] bg-white px-4 sm:px-6 py-4 text-xs text-[#57534E]">
-          <div className="max-w-[82rem] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="font-medium text-[#1C1917]">
-              Расчётная модель подготовлена в Intelligent Business Systems®
+          <div className="max-w-[82rem] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="font-medium text-[#1C1917]">
+                Расчётная модель подготовлена в{' '}
+                <a
+                  href={DEVELOPER_TG_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#284B55] underline decoration-[#284B55]/40 underline-offset-2 hover:text-[#B85C38] hover:decoration-[#B85C38] transition-colors"
+                >
+                  Intelligent Business Systems®
+                </a>
+              </div>
+              <div>
+                Все расчёты носят справочный характер и уточняются по актуальным прайсам фабрик и курсу валют на день оплаты.
+              </div>
             </div>
-            <div>
-              Все расчёты носят справочный характер и уточняются по актуальным прайсам фабрик и курсу валют на день оплаты.
-            </div>
+
+            <a
+              href={DEVELOPER_TG_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="no-print self-start lg:self-center inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-[#E5E0D8] hover:border-[#284B55] bg-white text-xs font-medium text-[#284B55] hover:text-[#B85C38] transition-colors whitespace-nowrap shrink-0"
+            >
+              Связь с разработчиком
+            </a>
           </div>
         </footer>
       </div>
